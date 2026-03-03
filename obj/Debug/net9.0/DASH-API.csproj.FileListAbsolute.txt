@@ -30,3 +30,4 @@ C:\Users\wpc\PersonalDev\DASH-API\obj\Debug\net9.0\refint\DASH-API.dll
 C:\Users\wpc\PersonalDev\DASH-API\obj\Debug\net9.0\DASH-API.pdb
 C:\Users\wpc\PersonalDev\DASH-API\obj\Debug\net9.0\DASH-API.genruntimeconfig.cache
 C:\Users\wpc\PersonalDev\DASH-API\obj\Debug\net9.0\ref\DASH-API.dll
+C:\Users\wpc\PersonalDev\DASH-API\obj\Debug\net9.0\DASH-API.sourcelink.json
