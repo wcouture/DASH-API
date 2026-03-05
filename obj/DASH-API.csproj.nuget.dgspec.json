@@ -1,25 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\wpc\\PersonalDev\\DASH-API\\DASH-API.csproj": {}
+    "D:\\Dev\\DOTNET\\DASH-API\\DASH-API.csproj": {}
   },
   "projects": {
-    "C:\\Users\\wpc\\PersonalDev\\DASH-API\\DASH-API.csproj": {
+    "D:\\Dev\\DOTNET\\DASH-API\\DASH-API.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\wpc\\PersonalDev\\DASH-API\\DASH-API.csproj",
+        "projectUniqueName": "D:\\Dev\\DOTNET\\DASH-API\\DASH-API.csproj",
         "projectName": "DASH-API",
-        "projectPath": "C:\\Users\\wpc\\PersonalDev\\DASH-API\\DASH-API.csproj",
-        "packagesPath": "C:\\Users\\wpc\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\wpc\\PersonalDev\\DASH-API\\obj\\",
+        "projectPath": "D:\\Dev\\DOTNET\\DASH-API\\DASH-API.csproj",
+        "packagesPath": "C:\\Users\\boxer\\.nuget\\packages\\",
+        "outputPath": "D:\\Dev\\DOTNET\\DASH-API\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
-          "C:\\Program Files\\DevExpress 23.1\\Components\\Offline Packages",
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\wpc\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\DevExpress 23.1.config",
+          "C:\\Users\\boxer\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -28,10 +26,8 @@
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-          "C:\\Program Files\\DevExpress 23.1\\Components\\System\\Components\\Packages": {},
           "C:\\Program Files\\dotnet\\library-packs": {},
-          "https://api.nuget.org/v3/index.json": {},
-          "https://nuget.devexpress.com/bNdjkMEHALg6h8NkroikgL3p4mwE74Vs7MoJcxI7hgAegslVTR/api/v3/index.json": {}
+          "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net9.0": {
@@ -58,6 +54,24 @@
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
               "version": "[9.0.7, )"
+            },
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[9.0.5, )"
+            },
+            "Microsoft.EntityFrameworkCore.InMemory": {
+              "target": "Package",
+              "version": "[9.0.5, )"
+            },
+            "Microsoft.EntityFrameworkCore.Sqlite": {
+              "target": "Package",
+              "version": "[9.0.5, )"
+            },
+            "Swashbuckle.AspNetCore": {
+              "target": "Package",
+              "version": "[8.1.4, )"
             }
           },
           "imports": [
@@ -79,7 +93,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.301/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

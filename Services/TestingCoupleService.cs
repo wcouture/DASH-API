@@ -1,58 +1,76 @@
-public class TestingCoupleService : ICoupleDataService {
-    int _nextUserId = 1;
-    int _nextCoupleId = 1;
+using System.Net.NetworkInformation;
+using Microsoft.EntityFrameworkCore;
 
-    List<Couple> _couples;
-    List<User> _users;
+public class TestingCoupleService : ICoupleDataService {
+    private readonly DASHDataContext _context;
     
-    public TestingCoupleService() {
-        _couples = new List<Couple>();
-        _users = new List<User>();
+    public TestingCoupleService(DASHDataContext context) {
+        _context = context;
     }
 
     // Couple methods
-    public Task<Couple?> GetCouple(int userId) {
-        Couple? couple = _couples.FirstOrDefault(c => c.User1Id == userId || c.User2Id == userId);
-        return Task.FromResult<Couple?>(couple);
-    }
-    public Task<Couple?> CreateCouple(int user1Id, int user2Id){
-        Couple newCouple = new Couple { CoupleId = _nextCoupleId++, User1Id = user1Id, User2Id = user2Id };
-        _couples.Add(newCouple);
-        return Task.FromResult<Couple?>(newCouple);
-    }
-    public Task<bool> DeleteCouple(int coupleId) {
-        Couple? couple = _couples.FirstOrDefault(c => c.CoupleId == coupleId);
+    public async Task<IResult> GetCouple(int userId) {
+        Couple? couple = await _context.Couples.FirstOrDefaultAsync(c => c.User1Id == userId || c.User2Id == userId);
         if (couple != null) {
-            _couples.Remove(couple);
-            return Task.FromResult(true);
+            return Results.Ok(couple);
         }
-        return Task.FromResult(false);
+        return Results.NotFound();
+    }
+    public async Task<IResult> CreateCouple(int user1Id, int user2Id){
+        User? user1 = await _context.Users.FirstOrDefaultAsync(u => u.UserId == user1Id);
+        if (user1 == null) {
+            return Results.BadRequest($"User with ID {user1Id} does not exist.");
+        }
+        User? user2 = await _context.Users.FirstOrDefaultAsync(u => u.UserId == user2Id);
+        if (user2 == null) {
+            return Results.BadRequest($"User with ID {user2Id} does not exist.");
+        }
+
+        Couple newCouple = new Couple { User1Id = user1Id, User2Id = user2Id };
+        _context.Couples.Add(newCouple);
+        await _context.SaveChangesAsync();
+        return Results.Ok(newCouple);
+    }
+    public async Task<IResult> DeleteCouple(int coupleId) {
+        Couple? couple = await _context.Couples.FirstOrDefaultAsync(c => c.CoupleId == coupleId);
+        if (couple != null) {
+            _context.Couples.Remove(couple);
+            await _context.SaveChangesAsync();
+            return Results.Ok();
+        }
+        return Results.NotFound();
     }
 
     // User methods
-    public Task<User?> GetUser(int userId) {
-        User? user = _users.FirstOrDefault(u => u.UserId == userId);
-        return Task.FromResult<User?>(user);
+    public async Task<IResult> GetUser(int userId) {
+        User? user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userId);
+        if (user != null) {
+            return Results.Ok(user);
+        }
+        return Results.NotFound();
     }
-    public Task<User?> CreateUser(string name) {
-        User newUser = new User { Name = name, UserId = _nextUserId++ };
-        _users.Add(newUser);
-        return Task.FromResult<User?>(newUser);
+    public async Task<IResult> CreateUser(string name) {
+        User newUser = new User { Name = name };
+        _context.Users.Add(newUser);
+        await _context.SaveChangesAsync();
+        return Results.Ok(newUser);
     }
-    public Task<User?> UpdateUser(int userId, string name) {
-        User? user = _users.FirstOrDefault(u => u.UserId == userId);
+    public async Task<IResult> UpdateUser(int userId, string name) {
+        User? user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userId);
         if (user != null) {
             user.Name = name;
-            return Task.FromResult<User?>(user);
+            await _context.SaveChangesAsync();
+            return Results.Ok(user);
         }
-        return Task.FromResult<User?>(null);
+        return Results.NotFound();
     }
-    public Task<bool> DeleteUser(int userId) {
-        User? user = _users.FirstOrDefault(u => u.UserId == userId);
+    public async Task<IResult> DeleteUser(int userId) {
+        User? user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userId);
         if (user != null) {
-            _users.Remove(user);
-            return Task.FromResult(true);
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+            return Results.Ok();
         }
-        return Task.FromResult(false);
+        return Results.NotFound();
     }
 }
