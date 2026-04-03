@@ -3563,23 +3563,26 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\boxer\\.nuget\\packages\\": {},
+    "C:\\Users\\wpc\\.nuget\\packages\\": {},
+    "C:\\Program Files\\DevExpress 25.1\\Components\\Offline Packages": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\Dev\\DOTNET\\DASH-API\\DASH-API.csproj",
+      "projectUniqueName": "C:\\Users\\wpc\\Personal\\DASH\\DASH-API\\DASH-API.csproj",
       "projectName": "DASH-API",
-      "projectPath": "D:\\Dev\\DOTNET\\DASH-API\\DASH-API.csproj",
-      "packagesPath": "C:\\Users\\boxer\\.nuget\\packages\\",
-      "outputPath": "D:\\Dev\\DOTNET\\DASH-API\\obj\\",
+      "projectPath": "C:\\Users\\wpc\\Personal\\DASH\\DASH-API\\DASH-API.csproj",
+      "packagesPath": "C:\\Users\\wpc\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\wpc\\Personal\\DASH\\DASH-API\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
+        "C:\\Program Files\\DevExpress 25.1\\Components\\Offline Packages",
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\boxer\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\wpc\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\DevExpress 25.1.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -3588,6 +3591,7 @@
       ],
       "sources": {
         "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\DevExpress 25.1\\Components\\System\\Components\\Packages": {},
         "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
@@ -3655,7 +3659,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.301/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.312/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

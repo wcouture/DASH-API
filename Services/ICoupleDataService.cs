@@ -1,5 +1,10 @@
 public interface ICoupleDataService
 {
+    // Testing operations, comment out on production
+    Task<IResult> AllCouples();
+    Task<IResult> AllUsers();
+    // =============================================
+
     Task<IResult> GetCouple(int userId);
     Task<IResult> CreateCouple(int user1Id, int user2Id);
     Task<IResult> DeleteCouple(int coupleId);

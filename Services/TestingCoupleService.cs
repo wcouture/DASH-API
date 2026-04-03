@@ -8,6 +8,16 @@ public class TestingCoupleService : ICoupleDataService {
         _context = context;
     }
 
+    public async Task<IResult> AllCouples() {
+        var couples = await _context.Couples.ToListAsync();
+        return Results.Ok(couples);
+    }
+
+    public async Task<IResult> AllUsers() {
+        var users = await _context.Users.ToListAsync();
+        return Results.Ok(users);
+    }
+
     // Couple methods
     public async Task<IResult> GetCouple(int userId) {
         Couple? couple = await _context.Couples.FirstOrDefaultAsync(c => c.User1Id == userId || c.User2Id == userId);
