@@ -2,11 +2,6 @@ public class RouteHandler
 {
     public static void MapRoutes(WebApplication app)
     {
-        // Testing routes, comment out on production
-        app.MapGet("/couples", async (ICoupleDataService _coupleDataService) => await _coupleDataService.AllCouples());
-        app.MapGet("/users", async (ICoupleDataService _coupleDataService) => await _coupleDataService.AllUsers());
-        // =========================================
-
         app.MapGet("/couple/{id}", async (int id, ICoupleDataService _coupleDataService) => await _coupleDataService.GetCouple(id));
         app.MapGet("/user/{id}", async (int id, ICoupleDataService _coupleDataService) => await _coupleDataService.GetUser(id));
 

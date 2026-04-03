@@ -29,6 +29,11 @@ if (app.Environment.IsDevelopment())
     {
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "DASH API v1");
     });
+
+    // Testing routes, comment out on production
+    app.MapGet("/couples", async (ICoupleDataService _coupleDataService) => await _coupleDataService.AllCouples());
+    app.MapGet("/users", async (ICoupleDataService _coupleDataService) => await _coupleDataService.AllUsers());
+    // =========================================
 }
 app.UseHttpsRedirection();
 RouteHandler.MapRoutes(app);
