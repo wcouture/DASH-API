@@ -1,6 +1,55 @@
 @DASH_API_HostAddress = http://localhost:5264
 
-GET {{DASH_API_HostAddress}}/weatherforecast/
+GET {{DASH_API_HostAddress}}/couples
 Accept: application/json
 
 ###
+
+GET {{DASH_API_HostAddress}}/users
+Accept: application/json
+
+###
+
+GET {{DASH_API_HostAddress}}/couple/1
+Accept: application/json
+
+###
+
+GET {{DASH_API_HostAddress}}/user/1
+Accept: application/json
+
+###
+
+POST {{DASH_API_HostAddress}}/couple
+Content-Type: application/json
+
+{
+  "user1Id": 1,
+  "user2Id": 2
+}
+
+###
+
+POST {{DASH_API_HostAddress}}/user
+Content-Type: application/json
+
+{
+  "name": "Alex"
+}
+
+###
+
+PUT {{DASH_API_HostAddress}}/user/1
+Content-Type: application/json
+
+{
+  "name": "Alex Updated"
+}
+
+###
+
+DELETE {{DASH_API_HostAddress}}/couple/1
+
+###
+
+DELETE {{DASH_API_HostAddress}}/user/1

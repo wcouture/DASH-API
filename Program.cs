@@ -1,13 +1,15 @@
-using Microsoft.OpenApi.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=dash.db";
 
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddControllers();
 builder.Services.AddScoped<ICoupleDataService, TestingCoupleService>();
-builder.Services.AddSqlite<DASHDataContext>(connectionString);
+builder.Services.AddScoped<IQuestionService, QuestionService>();
+builder.Services.AddDbContext<DASHDataContext>(options => options.UseSqlite(connectionString));
 
 builder.Services.AddSwaggerGen(c =>
 {
@@ -22,21 +24,14 @@ builder.Services.AddSwaggerGen(c =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+app.UseSwagger();
+app.UseSwaggerUI(c =>
 {
-    app.UseSwagger();
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "DASH API v1");
-    });
-
-    // Testing routes, comment out on production
-    app.MapGet("/couples", async (ICoupleDataService _coupleDataService) => await _coupleDataService.AllCouples());
-    app.MapGet("/users", async (ICoupleDataService _coupleDataService) => await _coupleDataService.AllUsers());
-    // =========================================
-}
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "DASH API v1");
+});
 app.UseHttpsRedirection();
-RouteHandler.MapRoutes(app);
+app.MapControllers();
+
 // Ensure the SQLite database is created and migrations are applied before the app starts.
 using (var scope = app.Services.CreateScope())
 {

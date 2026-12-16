@@ -36,6 +36,21 @@ public class TestingCoupleService : ICoupleDataService {
             return Results.BadRequest($"User with ID {user2Id} does not exist.");
         }
 
+        Couple? duplicateCouple = await _context.Couples.FirstOrDefaultAsync(c => c.User1Id == user1Id && c.User2Id == user2Id);
+        if (duplicateCouple != null) {
+            return Results.BadRequest("Couple already exists.");
+        }
+
+        Couple? inverseCouple = await _context.Couples.FirstOrDefaultAsync(c => c.User1Id == user2Id && c.User2Id == user1Id);
+        if (inverseCouple != null) {
+            return Results.BadRequest("Couple already exists.");
+        }
+
+        Couple? notSingle = await _context.Couples.FirstOrDefaultAsync(c => c.User1Id == user1Id || c.User2Id == user1Id || c.User1Id == user2Id || c.User2Id == user2Id);
+        if (notSingle != null) {
+            return Results.BadRequest("One of the users is already in a couple.");
+        }
+
         Couple newCouple = new Couple { User1Id = user1Id, User2Id = user2Id };
         _context.Couples.Add(newCouple);
         await _context.SaveChangesAsync();
