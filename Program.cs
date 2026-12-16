@@ -1,9 +1,18 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.Sqlite;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=dash.db";
+var sqliteBuilder = new SqliteConnectionStringBuilder(
+    builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=dash.db");
+
+if (!Path.IsPathRooted(sqliteBuilder.DataSource))
+{
+    sqliteBuilder.DataSource = Path.Combine(builder.Environment.ContentRootPath, sqliteBuilder.DataSource);
+}
+
+var connectionString = sqliteBuilder.ToString();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddControllers();
@@ -32,36 +41,35 @@ app.UseSwaggerUI(c =>
 app.UseHttpsRedirection();
 app.MapControllers();
 
-// Apply migrations and create database if it doesn't exist
 using (var scope = app.Services.CreateScope())
 {
-    bool databaseInitialized = false;
-    int attemptCount = 0;
-    while (!databaseInitialized)
-    {
-        try
-        {
-            var db = scope.ServiceProvider.GetRequiredService<DASHDataContext>();
-            db.Database.EnsureCreated();
-            
-            databaseInitialized = true;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"An error occurred while initializing the database: {ex.Message}");
-            Console.WriteLine("Retrying database initialization in 1 second...");
-            attemptCount++;
-            if (attemptCount >= 5)
-            {
-                // Environment.Exit(1);
-                // return;
-                break;
-            }
-            // Optionally, add a delay before retrying
-            Thread.Sleep(1000);
-        }
-    }
+    var db = scope.ServiceProvider.GetRequiredService<DASHDataContext>();
+    db.Database.EnsureCreated();
 
+    db.Database.ExecuteSqlRaw("""
+        CREATE TABLE IF NOT EXISTS "Users" (
+            "UserId" INTEGER NOT NULL CONSTRAINT "PK_Users" PRIMARY KEY AUTOINCREMENT,
+            "Name" TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS "Couples" (
+            "CoupleId" INTEGER NOT NULL CONSTRAINT "PK_Couples" PRIMARY KEY AUTOINCREMENT,
+            "User1Id" INTEGER NOT NULL,
+            "User2Id" INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS "Questions" (
+            "QuestionId" INTEGER NOT NULL CONSTRAINT "PK_Questions" PRIMARY KEY AUTOINCREMENT,
+            "Date" TEXT NOT NULL,
+            "Text" TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS "Answers" (
+            "AnswerId" INTEGER NOT NULL CONSTRAINT "PK_Answers" PRIMARY KEY AUTOINCREMENT,
+            "QuestionId" INTEGER NOT NULL,
+            "UserId" INTEGER NOT NULL,
+            "Text" TEXT NOT NULL
+        );
+        """);
+
+    Console.WriteLine($"SQLite database: {sqliteBuilder.DataSource}");
 }
 
 app.Run();
