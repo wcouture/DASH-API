@@ -32,21 +32,36 @@ app.UseSwaggerUI(c =>
 app.UseHttpsRedirection();
 app.MapControllers();
 
-// Ensure the SQLite database is created and migrations are applied before the app starts.
+// Apply migrations and create database if it doesn't exist
 using (var scope = app.Services.CreateScope())
 {
-    var services = scope.ServiceProvider;
-    try
+    bool databaseInitialized = false;
+    int attemptCount = 0;
+    while (!databaseInitialized)
     {
-        var db = services.GetRequiredService<DASHDataContext>();
-        db.Database.Migrate();
+        try
+        {
+            var db = scope.ServiceProvider.GetRequiredService<DASHDataContext>();
+            db.Database.EnsureCreated();
+            
+            databaseInitialized = true;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"An error occurred while initializing the database: {ex.Message}");
+            Console.WriteLine("Retrying database initialization in 1 second...");
+            attemptCount++;
+            if (attemptCount >= 5)
+            {
+                // Environment.Exit(1);
+                // return;
+                break;
+            }
+            // Optionally, add a delay before retrying
+            Thread.Sleep(1000);
+        }
     }
-    catch (Exception ex)
-    {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "An error occurred migrating or initializing the database.");
-        throw;
-    }
+
 }
 
 app.Run();
