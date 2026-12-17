@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Will Couture\\dev\\DASH-APP\\DASH-API\\DASH-API.csproj": {}
+    "/workspaces/DASH-API/DASH-API.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Will Couture\\dev\\DASH-APP\\DASH-API\\DASH-API.csproj": {
+    "/workspaces/DASH-API/DASH-API.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Will Couture\\dev\\DASH-APP\\DASH-API\\DASH-API.csproj",
+        "projectUniqueName": "/workspaces/DASH-API/DASH-API.csproj",
         "projectName": "DASH-API",
-        "projectPath": "C:\\Users\\Will Couture\\dev\\DASH-APP\\DASH-API\\DASH-API.csproj",
-        "packagesPath": "C:\\Users\\Will Couture\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Will Couture\\dev\\DASH-APP\\DASH-API\\obj\\",
+        "projectPath": "/workspaces/DASH-API/DASH-API.csproj",
+        "packagesPath": "/home/codespace/.nuget/packages/",
+        "outputPath": "/workspaces/DASH-API/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\Will Couture\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "/home/codespace/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
@@ -78,7 +78,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/10.0.403/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

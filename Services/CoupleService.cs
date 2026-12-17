@@ -1,10 +1,10 @@
 using System.Net.NetworkInformation;
 using Microsoft.EntityFrameworkCore;
 
-public class TestingCoupleService : ICoupleDataService {
+public class CoupleService : ICoupleDataService {
     private readonly DASHDataContext _context;
     
-    public TestingCoupleService(DASHDataContext context) {
+    public CoupleService(DASHDataContext context) {
         _context = context;
     }
 
@@ -54,6 +54,10 @@ public class TestingCoupleService : ICoupleDataService {
         Couple newCouple = new Couple { User1Id = user1Id, User2Id = user2Id };
         _context.Couples.Add(newCouple);
         await _context.SaveChangesAsync();
+
+        // Delete all couple requests associated with these two users
+        await DeleteCoupleRequestsByUsers(user1Id, user2Id);
+
         return Results.Ok(newCouple);
     }
     public async Task<IResult> DeleteCouple(int coupleId) {
@@ -97,5 +101,71 @@ public class TestingCoupleService : ICoupleDataService {
             return Results.Ok();
         }
         return Results.NotFound();
+    }
+
+    // Couple Request methods
+    public async Task<IResult> GetCoupleRequest(int userId) {
+        var requests = await _context.CoupleRequests
+            .Where(r => r.UserIdTo == userId)
+            .ToListAsync();
+        
+        if (requests.Count == 0) {
+            return Results.NotFound("No couple requests found for this user.");
+        }
+        
+        return Results.Ok(requests);
+    }
+
+    public async Task<IResult> SendCoupleRequest(int userIdFrom, int userIdTo) {
+        // Validate both users exist
+        User? userFrom = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userIdFrom);
+        if (userFrom == null) {
+            return Results.BadRequest($"User with ID {userIdFrom} does not exist.");
+        }
+
+        User? userTo = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userIdTo);
+        if (userTo == null) {
+            return Results.BadRequest($"User with ID {userIdTo} does not exist.");
+        }
+
+        // Check if either user is already in a couple
+        Couple? userFromCouple = await _context.Couples.FirstOrDefaultAsync(
+            c => c.User1Id == userIdFrom || c.User2Id == userIdFrom);
+        if (userFromCouple != null) {
+            return Results.BadRequest($"User {userIdFrom} is already in a couple.");
+        }
+
+        Couple? userToCouple = await _context.Couples.FirstOrDefaultAsync(
+            c => c.User1Id == userIdTo || c.User2Id == userIdTo);
+        if (userToCouple != null) {
+            return Results.BadRequest($"User {userIdTo} is already in a couple.");
+        }
+
+        // Check if request already exists
+        CoupleRequest? existingRequest = await _context.CoupleRequests.FirstOrDefaultAsync(
+            r => r.UserIdFrom == userIdFrom && r.UserIdTo == userIdTo);
+        if (existingRequest != null) {
+            return Results.BadRequest("Request already sent to this user.");
+        }
+
+        CoupleRequest newRequest = new CoupleRequest { UserIdFrom = userIdFrom, UserIdTo = userIdTo };
+        _context.CoupleRequests.Add(newRequest);
+        await _context.SaveChangesAsync();
+        
+        return Results.Ok(newRequest);
+    }
+
+    public async Task<IResult> DeleteCoupleRequestsByUsers(int user1Id, int user2Id) {
+        var requests = await _context.CoupleRequests
+            .Where(r => (r.UserIdFrom == user1Id || r.UserIdTo == user1Id) &&
+                       (r.UserIdFrom == user2Id || r.UserIdTo == user2Id))
+            .ToListAsync();
+
+        if (requests.Count > 0) {
+            _context.CoupleRequests.RemoveRange(requests);
+            await _context.SaveChangesAsync();
+        }
+
+        return Results.Ok();
     }
 }

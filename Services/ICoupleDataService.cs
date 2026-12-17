@@ -13,4 +13,9 @@ public interface ICoupleDataService
     Task<IResult> CreateUser(string name);
     Task<IResult> UpdateUser(int userId, string name);
     Task<IResult> DeleteUser(int userId);
+
+    // Couple Request methods
+    Task<IResult> GetCoupleRequest(int userId);
+    Task<IResult> SendCoupleRequest(int userIdFrom, int userIdTo);
+    Task<IResult> DeleteCoupleRequestsByUsers(int user1Id, int user2Id);
 }
