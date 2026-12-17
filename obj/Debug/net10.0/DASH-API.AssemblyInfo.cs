@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DASH-API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9f91c223f49331cdee48a3085cfbedc85d37c70e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3bac015a67e12ab0f05d4fc1990f4fc75f87ba51")]
 [assembly: System.Reflection.AssemblyProductAttribute("DASH-API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DASH-API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -45,7 +45,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<DASHDataContext>();
     db.Database.EnsureCreated();
-
+/*
     db.Database.ExecuteSqlRaw("""
         CREATE TABLE IF NOT EXISTS "Users" (
             "UserId" INTEGER NOT NULL CONSTRAINT "PK_Users" PRIMARY KEY AUTOINCREMENT,
@@ -70,6 +70,7 @@ using (var scope = app.Services.CreateScope())
         """);
 
     Console.WriteLine($"SQLite database: {sqliteBuilder.DataSource}");
+    */
 }
 
 app.Run();
