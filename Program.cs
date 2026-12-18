@@ -3,6 +3,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSystemd();
 
 var sqliteBuilder = new SqliteConnectionStringBuilder(
     builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=dash.db");
