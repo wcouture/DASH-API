@@ -109,10 +109,6 @@ public class CoupleService : ICoupleDataService {
             .Where(r => r.UserIdTo == userId)
             .ToListAsync();
         
-        if (requests.Count == 0) {
-            return Results.NotFound("No couple requests found for this user.");
-        }
-        
         return Results.Ok(requests);
     }
 
