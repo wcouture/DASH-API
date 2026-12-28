@@ -19,6 +19,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddControllers();
 builder.Services.AddScoped<ICoupleDataService, CoupleService>();
 builder.Services.AddScoped<IQuestionService, QuestionService>();
+builder.Services.AddScoped<IGameService, GameService>();
 builder.Services.AddDbContext<DASHDataContext>(options => options.UseSqlite(connectionString));
 
 builder.Services.AddSwaggerGen(c =>

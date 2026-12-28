@@ -7,6 +7,8 @@ public class DASHDataContext : DbContext
     public DbSet<Question> Questions { get; set; }
     public DbSet<Answer> Answers { get; set; }
     public DbSet<CoupleRequest> CoupleRequests { get; set; }
+    public DbSet<Game> Games { get; set; }
+    public DbSet<GameRun> GameRuns { get; set; }
 
     public DASHDataContext(DbContextOptions<DASHDataContext> options) : base(options)
     {}
@@ -84,6 +86,34 @@ public class DASHDataContext : DbContext
                     request.UserIdTo
                 })
                 .IsUnique();
+        });
+
+        builder.Entity<Game>(entity =>
+        {
+            entity.ToTable("Games");
+            entity.HasKey(game => game.GameId);
+            entity.Property(game => game.Title).IsRequired();
+            entity.Property(game => game.Description).IsRequired();
+            entity.Property(game => game.GameIdentifier).IsRequired();
+            entity.HasIndex(game => game.GameIdentifier).IsUnique();
+        });
+
+        builder.Entity<GameRun>(entity =>
+        {
+            entity.ToTable("GameRuns");
+            entity.HasKey(gameRun => gameRun.GameRunId);
+            entity.Property(gameRun => gameRun.IsActive).IsRequired();
+            entity.Property(gameRun => gameRun.GameState).IsRequired();
+
+            entity.HasOne<Game>(gameRun => gameRun.Game)
+                .WithMany()
+                .HasForeignKey(gameRun => gameRun.GameId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne<Couple>(gameRun => gameRun.Couple)
+                .WithMany()
+                .HasForeignKey(gameRun => gameRun.CoupleId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }
