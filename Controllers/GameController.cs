@@ -12,15 +12,28 @@ public class GameController : ControllerBase
     }
 
     [HttpPost("register")]
-    public async Task RegisterGameAsync([FromBody] RegisterGameRequest request)
+    public async Task<ActionResult<Game>> RegisterGameAsync([FromBody] RegisterGameRequest request)
     {
-        await _gameService.RegisterGameAsync(request.Title, request.Description, request.GameId);
+        var game = await _gameService.RegisterGameAsync(request.Title, request.Description, request.GameId);
+        return Ok(game);
     }
 
     [HttpPost("start")]
-    public async Task<GameRun> StartGameAsync([FromBody] StartGameRequest request)
+    public async Task<ActionResult<GameRun>> StartGameAsync([FromBody] StartGameRequest request)
     {
-        return await _gameService.StartGameAsync(request.CoupleId, request.GameId);
+        try
+        {
+            var gameRun = await _gameService.StartGameAsync(request.CoupleId, request.GameId);
+            return Ok(gameRun);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpGet("{coupleId}/{gameId}")]
@@ -31,7 +44,7 @@ public class GameController : ControllerBase
         {
             return NotFound();
         }
-        return gameRun;
+        return Ok(gameRun);
     }
 
     [HttpGet("{coupleId}/{gameId}/state")]
@@ -42,22 +55,31 @@ public class GameController : ControllerBase
             var state = await _gameService.GetGameStateAsync(coupleId, gameId);
             return Ok(state);
         }
-        catch (InvalidOperationException)
+        catch (KeyNotFoundException)
         {
             return NotFound();
         }
     }
 
     [HttpPut("{coupleId}/{gameId}/state")]
-    public async Task UpdateGameStateAsync(int coupleId, int gameId, [FromBody] UpdateGameStateRequest request)
+    public async Task<ActionResult> UpdateGameStateAsync(int coupleId, int gameId, [FromBody] UpdateGameStateRequest request)
     {
-        await _gameService.UpdateGameStateAsync(coupleId, gameId, request.GameState);
+        try
+        {
+            await _gameService.UpdateGameStateAsync(coupleId, gameId, request.GameState);
+            return NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
     }
 
     [HttpDelete("{coupleId}/{gameId}")]
-    public async Task EndGameAsync(int coupleId, int gameId)
+    public async Task<ActionResult> EndGameAsync(int coupleId, int gameId)
     {
         await _gameService.EndGameAsync(coupleId, gameId);
+        return NoContent();
     }
 }
 

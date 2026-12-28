@@ -46,7 +46,7 @@ app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<DASHDataContext>();
-    db.Database.EnsureCreated();
+    db.Database.Migrate();
 /*
     db.Database.ExecuteSqlRaw("""
         CREATE TABLE IF NOT EXISTS "Users" (
