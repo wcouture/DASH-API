@@ -79,13 +79,6 @@ public class DASHDataContext : DbContext
                 .WithMany()
                 .HasForeignKey(request => request.UserIdTo)
                 .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasIndex(request => new
-                {
-                    request.UserIdFrom,
-                    request.UserIdTo
-                })
-                .IsUnique();
         });
 
         builder.Entity<Game>(entity =>
