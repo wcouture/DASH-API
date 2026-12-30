@@ -26,6 +26,14 @@ public class CoupleService : ICoupleDataService {
         }
         return Results.NotFound();
     }
+
+    public Task<int?> FindCoupleId(int userId, CancellationToken cancellationToken) {
+        return _context.Couples
+            .Where(c => c.User1Id == userId || c.User2Id == userId)
+            .Select(c => (int?)c.CoupleId)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<IResult> CreateCouple(int user1Id, int user2Id){
         User? user1 = await _context.Users.FirstOrDefaultAsync(u => u.UserId == user1Id);
         if (user1 == null) {

@@ -15,6 +15,16 @@ Accept: application/json
 
 ###
 
+GET {{DASH_API_HostAddress}}/couple/find/1
+Accept: application/json
+
+###
+
+GET {{DASH_API_HostAddress}}/couple/find/999999
+Accept: application/json
+
+###
+
 GET {{DASH_API_HostAddress}}/user/1
 Accept: application/json
 

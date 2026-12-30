@@ -6,6 +6,7 @@ public interface ICoupleDataService
     // =============================================
 
     Task<IResult> GetCouple(int userId);
+    Task<int?> FindCoupleId(int userId, CancellationToken cancellationToken);
     Task<IResult> CreateCouple(int user1Id, int user2Id);
     Task<IResult> DeleteCouple(int coupleId);
 
