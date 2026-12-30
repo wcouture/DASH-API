@@ -1,5 +1,26 @@
 @DASH_API_HostAddress = http://localhost:5264
 
+### Update only if the stored game state still matches the snapshot
+PUT {{DASH_API_HostAddress}}/game/1/1/state
+Content-Type: application/json
+
+{
+  "gameState": "{\"example\":true}",
+  "expectedGameState": "{}"
+}
+
+###
+
+GET {{DASH_API_HostAddress}}/game/find/tic-tac-toe
+Accept: application/json
+
+###
+
+GET {{DASH_API_HostAddress}}/game/find/missing-game
+Accept: application/json
+
+###
+
 GET {{DASH_API_HostAddress}}/couples
 Accept: application/json
 

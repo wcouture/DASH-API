@@ -18,6 +18,16 @@ public class GameController : ControllerBase
         return Ok(game);
     }
 
+    /// <summary>Finds a registered game by its identifier.</summary>
+    [HttpGet("find/{gameId}")]
+    [ProducesResponseType(typeof(GameResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<GameResponse>> FindGameAsync(string gameId, CancellationToken cancellationToken)
+    {
+        var game = await _gameService.FindGameAsync(gameId, cancellationToken);
+        return game is null ? NotFound() : Ok(game);
+    }
+
     [HttpPost("start")]
     public async Task<ActionResult<GameRun>> StartGameAsync([FromBody] StartGameRequest request)
     {
@@ -62,16 +72,23 @@ public class GameController : ControllerBase
     }
 
     [HttpPut("{coupleId}/{gameId}/state")]
-    public async Task<ActionResult> UpdateGameStateAsync(int coupleId, int gameId, [FromBody] UpdateGameStateRequest request)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult> UpdateGameStateAsync(int coupleId, int gameId, [FromBody] UpdateGameStateRequest request, CancellationToken cancellationToken)
     {
         try
         {
-            await _gameService.UpdateGameStateAsync(coupleId, gameId, request.GameState);
+            await _gameService.UpdateGameStateAsync(coupleId, gameId, request.GameState, request.ExpectedGameState, cancellationToken);
             return NoContent();
         }
         catch (KeyNotFoundException)
         {
             return NotFound();
+        }
+        catch (GameService.GameStateConflictException)
+        {
+            return Conflict("The game state changed since it was read.");
         }
     }
 
@@ -82,6 +99,9 @@ public class GameController : ControllerBase
         return NoContent();
     }
 }
+
+/// <summary>Represents a registered game.</summary>
+public sealed record GameResponse(int GameId, string Title, string Description, string GameIdentifier);
 
 public class RegisterGameRequest
 {
@@ -99,4 +119,5 @@ public class StartGameRequest
 public class UpdateGameStateRequest
 {
     public string GameState { get; set; } = "";
+    public string? ExpectedGameState { get; set; }
 }

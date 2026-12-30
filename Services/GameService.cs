@@ -30,6 +30,14 @@ public class GameService : IGameService
         return game;
     }
 
+    public Task<GameResponse?> FindGameAsync(string gameId, CancellationToken cancellationToken)
+    {
+        return _context.Games
+            .Where(game => game.GameIdentifier == gameId)
+            .Select(game => new GameResponse(game.GameId, game.Title, game.Description, game.GameIdentifier))
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<GameRun> StartGameAsync(int coupleId, int gameId)
     {
         var game = await _context.Games.FindAsync(gameId);
@@ -38,24 +46,21 @@ public class GameService : IGameService
             throw new KeyNotFoundException($"Game with id {gameId} not found");
         }
 
-        var existingRun = await _context.GameRuns
-            .FirstOrDefaultAsync(gr => gr.CoupleId == coupleId && gr.GameId == gameId && gr.IsActive);
-        
-        if (existingRun != null)
+        var inserted = await _context.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "GameRuns" ("GameId", "CoupleId", "IsActive", "GameState")
+            SELECT {gameId}, {coupleId}, 1, {"{}"}
+            WHERE NOT EXISTS (
+                SELECT 1 FROM "GameRuns"
+                WHERE "CoupleId" = {coupleId} AND "GameId" = {gameId} AND "IsActive" = 1
+            )
+            """);
+
+        if (inserted == 0)
         {
             throw new InvalidOperationException($"An active game run already exists for couple {coupleId} and game {gameId}");
         }
 
-        var gameRun = new GameRun
-        {
-            GameId = gameId,
-            CoupleId = coupleId,
-            IsActive = true,
-            GameState = "{}"
-        };
-        _context.GameRuns.Add(gameRun);
-        await _context.SaveChangesAsync();
-        return gameRun;
+        return await _context.GameRuns.FirstAsync(gr => gr.CoupleId == coupleId && gr.GameId == gameId && gr.IsActive);
     }
 
     public async Task<GameRun?> GetGameRunAsync(int coupleId, int gameId)
@@ -74,16 +79,26 @@ public class GameService : IGameService
         return gameRun.GameState;
     }
 
-    public async Task UpdateGameStateAsync(int coupleId, int gameId, string gameState)
+    public async Task UpdateGameStateAsync(int coupleId, int gameId, string gameState, string? expectedGameState, CancellationToken cancellationToken)
     {
-        var gameRun = await GetGameRunAsync(coupleId, gameId);
-        if (gameRun == null)
+        var activeRuns = _context.GameRuns.Where(gr => gr.CoupleId == coupleId && gr.GameId == gameId && gr.IsActive);
+        var runId = await activeRuns.Select(gr => (int?)gr.GameRunId).FirstOrDefaultAsync(cancellationToken);
+        if (runId is null)
         {
             throw new KeyNotFoundException($"No active game run found for couple {coupleId} and game {gameId}");
         }
-        gameRun.GameState = gameState;
-        _context.GameRuns.Update(gameRun);
-        await _context.SaveChangesAsync();
+        var activeRun = activeRuns.Where(gr => gr.GameRunId == runId);
+        var matchingRuns = expectedGameState is null
+            ? activeRun
+            : activeRun.Where(gr => gr.GameState == expectedGameState);
+        var updated = await matchingRuns.ExecuteUpdateAsync(
+            setters => setters.SetProperty(gr => gr.GameState, gameState), cancellationToken);
+        if (updated != 0) return;
+        if (!await activeRun.AnyAsync(cancellationToken))
+        {
+            throw new KeyNotFoundException($"No active game run found for couple {coupleId} and game {gameId}");
+        }
+        throw new GameStateConflictException();
     }
 
     public async Task EndGameAsync(int coupleId, int gameId)
@@ -95,4 +110,6 @@ public class GameService : IGameService
             await _context.SaveChangesAsync();
         }
     }
+
+    public sealed class GameStateConflictException : Exception;
 }
