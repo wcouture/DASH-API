@@ -7,7 +7,8 @@ public interface ICoupleDataService
 
     Task<IResult> GetCouple(int userId);
     Task<int?> FindCoupleId(int userId, CancellationToken cancellationToken);
-    Task<IResult> CreateCouple(int user1Id, int user2Id);
+    Task<IResult> CreateCouple(int user1Id, int user2Id, CancellationToken cancellationToken);
+    Task<bool> UpdateAnniversary(int coupleId, int userId, DateOnly? anniversaryDate, CancellationToken cancellationToken);
     Task<IResult> DeleteCouple(int coupleId);
 
     Task<IResult> GetUser(int userId);
@@ -18,5 +19,5 @@ public interface ICoupleDataService
     // Couple Request methods
     Task<IResult> GetCoupleRequest(int userId);
     Task<IResult> SendCoupleRequest(int userIdFrom, int userIdTo);
-    Task<IResult> DeleteCoupleRequestsByUsers(int user1Id, int user2Id);
+    Task<IResult> DeleteCoupleRequestsByUsers(int user1Id, int user2Id, CancellationToken cancellationToken = default);
 }

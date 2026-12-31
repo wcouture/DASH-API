@@ -8,6 +8,6 @@ public class Couple {
     public int User1Id { get; set; }
     [ForeignKey("User2")]
     public int User2Id { get; set; }
-    [Required]
-    public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
+    public DateTime? CreatedDate { get; set; } = DateTime.UtcNow;
+    public DateOnly? AnniversaryDate { get; set; }
 }

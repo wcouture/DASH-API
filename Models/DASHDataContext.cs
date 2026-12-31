@@ -69,6 +69,7 @@ public class DASHDataContext : DbContext
         {
             entity.ToTable("CoupleRequests");
             entity.HasKey(request => request.RequestId);
+            entity.HasIndex(request => new { request.UserIdFrom, request.UserIdTo }).IsUnique();
 
             entity.HasOne<User>()
                 .WithMany()

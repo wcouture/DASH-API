@@ -34,37 +34,45 @@ public class CoupleService : ICoupleDataService {
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<IResult> CreateCouple(int user1Id, int user2Id){
-        User? user1 = await _context.Users.FirstOrDefaultAsync(u => u.UserId == user1Id);
+    public async Task<bool> UpdateAnniversary(int coupleId, int userId, DateOnly? anniversaryDate, CancellationToken cancellationToken)
+    {
+        var updated = await _context.Couples
+            .Where(c => c.CoupleId == coupleId && (c.User1Id == userId || c.User2Id == userId))
+            .ExecuteUpdateAsync(setters => setters.SetProperty(c => c.AnniversaryDate, anniversaryDate), cancellationToken);
+        return updated > 0;
+    }
+
+    public async Task<IResult> CreateCouple(int user1Id, int user2Id, CancellationToken cancellationToken){
+        User? user1 = await _context.Users.FirstOrDefaultAsync(u => u.UserId == user1Id, cancellationToken);
         if (user1 == null) {
             return Results.BadRequest($"User with ID {user1Id} does not exist.");
         }
-        User? user2 = await _context.Users.FirstOrDefaultAsync(u => u.UserId == user2Id);
+        User? user2 = await _context.Users.FirstOrDefaultAsync(u => u.UserId == user2Id, cancellationToken);
         if (user2 == null) {
             return Results.BadRequest($"User with ID {user2Id} does not exist.");
         }
 
-        Couple? duplicateCouple = await _context.Couples.FirstOrDefaultAsync(c => c.User1Id == user1Id && c.User2Id == user2Id);
+        Couple? duplicateCouple = await _context.Couples.FirstOrDefaultAsync(c => c.User1Id == user1Id && c.User2Id == user2Id, cancellationToken);
         if (duplicateCouple != null) {
             return Results.BadRequest("Couple already exists.");
         }
 
-        Couple? inverseCouple = await _context.Couples.FirstOrDefaultAsync(c => c.User1Id == user2Id && c.User2Id == user1Id);
+        Couple? inverseCouple = await _context.Couples.FirstOrDefaultAsync(c => c.User1Id == user2Id && c.User2Id == user1Id, cancellationToken);
         if (inverseCouple != null) {
             return Results.BadRequest("Couple already exists.");
         }
 
-        Couple? notSingle = await _context.Couples.FirstOrDefaultAsync(c => c.User1Id == user1Id || c.User2Id == user1Id || c.User1Id == user2Id || c.User2Id == user2Id);
+        Couple? notSingle = await _context.Couples.FirstOrDefaultAsync(c => c.User1Id == user1Id || c.User2Id == user1Id || c.User1Id == user2Id || c.User2Id == user2Id, cancellationToken);
         if (notSingle != null) {
             return Results.BadRequest("One of the users is already in a couple.");
         }
 
         Couple newCouple = new Couple { User1Id = user1Id, User2Id = user2Id };
         _context.Couples.Add(newCouple);
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
 
         // Delete all couple requests associated with these two users
-        await DeleteCoupleRequestsByUsers(user1Id, user2Id);
+        await DeleteCoupleRequestsByUsers(user1Id, user2Id, cancellationToken);
 
         return Results.Ok(newCouple);
     }
@@ -159,15 +167,15 @@ public class CoupleService : ICoupleDataService {
         return Results.Ok(newRequest);
     }
 
-    public async Task<IResult> DeleteCoupleRequestsByUsers(int user1Id, int user2Id) {
+    public async Task<IResult> DeleteCoupleRequestsByUsers(int user1Id, int user2Id, CancellationToken cancellationToken = default) {
         var requests = await _context.CoupleRequests
             .Where(r => (r.UserIdFrom == user1Id || r.UserIdTo == user1Id) &&
                        (r.UserIdFrom == user2Id || r.UserIdTo == user2Id))
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         if (requests.Count > 0) {
             _context.CoupleRequests.RemoveRange(requests);
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
 
         return Results.Ok();

@@ -34,6 +34,33 @@ Accept: application/json
 GET {{DASH_API_HostAddress}}/couple/1
 Accept: application/json
 
+### Set the shared anniversary for an existing couple and member
+PATCH {{DASH_API_HostAddress}}/couple/1/anniversary
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "anniversaryDate": "2022-05-14"
+}
+
+### Clear the shared anniversary
+PATCH {{DASH_API_HostAddress}}/couple/1/anniversary
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "anniversaryDate": null
+}
+
+### A user outside the couple receives 404
+PATCH {{DASH_API_HostAddress}}/couple/1/anniversary
+Content-Type: application/json
+
+{
+  "userId": 999999,
+  "anniversaryDate": "2022-05-14"
+}
+
 ###
 
 GET {{DASH_API_HostAddress}}/couple/find/1
