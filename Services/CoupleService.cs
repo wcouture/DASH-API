@@ -24,7 +24,7 @@ public class CoupleService : ICoupleDataService {
         if (couple != null) {
             return Results.Ok(couple);
         }
-        return Results.NotFound();
+        return Results.NoContent();
     }
 
     public Task<int?> FindCoupleId(int userId, CancellationToken cancellationToken) {
@@ -83,7 +83,7 @@ public class CoupleService : ICoupleDataService {
             await _context.SaveChangesAsync();
             return Results.Ok();
         }
-        return Results.NotFound();
+        return Results.NoContent();
     }
 
     // User methods
@@ -92,7 +92,7 @@ public class CoupleService : ICoupleDataService {
         if (user != null) {
             return Results.Ok(user);
         }
-        return Results.NotFound();
+        return Results.NoContent();
     }
     public async Task<IResult> CreateUser(string name) {
         User newUser = new User { Name = name };
@@ -107,7 +107,7 @@ public class CoupleService : ICoupleDataService {
             await _context.SaveChangesAsync();
             return Results.Ok(user);
         }
-        return Results.NotFound();
+        return Results.NoContent();
     }
     public async Task<IResult> DeleteUser(int userId) {
         User? user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userId);
@@ -116,7 +116,7 @@ public class CoupleService : ICoupleDataService {
             await _context.SaveChangesAsync();
             return Results.Ok();
         }
-        return Results.NotFound();
+        return Results.NoContent();
     }
 
     // Couple Request methods
